@@ -57,7 +57,7 @@ The first CI run on GitHub failed two security jobs. One failure was a broken pi
 | Show scan findings as annotations on commits and PRs | ✅ `ed27967` |
 | Re-run CI weekly so new CVEs are caught without a code change | ✅ `c5de235` |
 | Use the gitleaks CLI over full history instead of the action | ✅ `672b148` |
-| Turn on Dependabot for the Dockerfile and GitHub Actions, so version bumps arrive as PRs | Open |
+| Turn on Dependabot for the Dockerfile, GitHub Actions and npm, so version bumps arrive as PRs | ✅ `.github/dependabot.yml` |
 | When the deploy step is added, deploy only images that passed this scan (NFR-08) | Open, with decision 0003 |
 
 ## How this maps to the requirements
