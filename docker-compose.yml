@@ -1,5 +1,5 @@
 # Local development environment.
-# The `api` service is added once the backend stack is chosen (decision 0003).
+#   docker compose up --build    -> web :8080, api :8000, Postgres :5432
 name: slotwise
 
 services:
@@ -18,6 +18,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://slotwise:${POSTGRES_PASSWORD:-slotwise-local-only}@db:5432/slotwise
+      # Local development only. Real environments set their own secret.
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-not-a-real-secret}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
   web:
     build:

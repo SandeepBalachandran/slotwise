@@ -63,17 +63,61 @@ jobs:
       - name: Scan full history
         run: gitleaks git . --no-banner --redact --verbose
 
-  web-image:
-    name: Web · Docker image build and scan
-    needs: web
+  api:
+    name: API · lint, typecheck, migrations, tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: slotwise
+          POSTGRES_PASSWORD: slotwise-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U slotwise"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://slotwise:slotwise-ci-only@localhost:5432/slotwise_test
+      JWT_SECRET: ci-only-secret-at-least-32-characters-long
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t slotwise-web:ci ./web
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      # Tests run the real migrations, then the concurrency tests (NFR-01) against Postgres
+      - run: uv run pytest -v
+      # Models and migrations must not drift apart
+      - run: uv run alembic check
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+
+  image:
+    name: ${{ matrix.app }} · Docker image build and scan
+    needs: [web, api]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [web, api]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t slotwise-${{ matrix.app }}:ci ./${{ matrix.app }}
       - name: Scan image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: slotwise-web:ci
+          image-ref: slotwise-${{ matrix.app }}:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           format: json
@@ -98,6 +142,5 @@ jobs:
           sys.exit(1 if found else 0)
           EOF
 
-  # Next jobs, once the backend stack is chosen:
-  #   api:     lint, tests, concurrency test (NFR-01) against a Postgres service
+  # Next job:
   #   deploy:  on master only, after all jobs pass (NFR-08)
