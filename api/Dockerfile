@@ -14,6 +14,10 @@ FROM python:3.13-slim
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
+    # pip isn't needed at runtime, and it bundles its own urllib3, msgpack and
+    # setuptools code that image scans flag
+    && python -m pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python3.13/ensurepip \
     && useradd --system --uid 10001 --no-create-home slotwise
 WORKDIR /app
 COPY --from=build /app /app
