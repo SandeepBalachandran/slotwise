@@ -9,7 +9,7 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Serve stage: static files only, runs as a non-root user (NFR-05)
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 # Base images lag behind Alpine security fixes: pull them in at build time,
 # then drop back to the image's unprivileged user (uid 101)
 USER root
