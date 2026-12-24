@@ -6,7 +6,7 @@ A Full-Cycle Engineer project covering Plan → Build → Ship → Run.
 
 ## Status
 
-**Build phase started.** The web app and the API contract are in place. The backend stack is still to be chosen (decision 0003).
+**Build phase.** The web app and the API contract are in place. The backend will be Python + FastAPI ([decision 0003](docs/decisions/0003-backend-stack.md)).
 
 ## Repository layout
 
@@ -56,7 +56,7 @@ Until the API exists, the web app shows a "Could not reach SlotWise" message wit
 |---|---|---|
 | Plan | Brief, stories, acceptance criteria, NFRs | ✅ |
 | Build | API contract, web app shell | ✅ |
-| Build | Booking API, concurrency test (NFR-01), web booking flow | After decision 0003 |
+| Build | Booking API (FastAPI), concurrency test (NFR-01), web booking flow | Next |
 | Ship | CI (lint, test, scans) | ✅ |
-| Ship | Deployment and rollback | After decision 0003 |
+| Ship | Deployment and rollback | After the API |
 | Run | Dashboard, alerts, simulated incident write-up | Later |
