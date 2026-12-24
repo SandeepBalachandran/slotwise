@@ -1,0 +1,9 @@
+extends:
+  - recommended
+
+rules:
+  # Not needed for a single-team contract
+  info-license: off
+  operation-operationId: off
+  # localhost is the intended development server
+  no-server-example.com: off

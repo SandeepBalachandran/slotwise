@@ -6,7 +6,39 @@ A Full-Cycle Engineer project covering Plan → Build → Ship → Run.
 
 ## Status
 
-**Plan phase.** Requirements are written, and the stack hasn't been chosen yet.
+**Build phase started.** The web app and the API contract are in place. The backend stack is still to be chosen (decision 0003).
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`api-contract/`](api-contract/) | OpenAPI 3.1 contract that the backend must implement |
+| [`web/`](web/) | React + TypeScript web app (Vite), with Dockerfile and nginx config |
+| [`docs/`](docs/) | Product brief, user stories, NFRs, decision records |
+| [`.github/workflows/`](.github/workflows/) | CI pipeline |
+
+## Running locally
+
+**Requirements:** Node.js 24 and Docker.
+
+```bash
+# Web app with hot reload
+cd web
+npm install
+npm run dev          # http://localhost:5173
+
+# Checks (the same ones CI runs)
+npm run lint
+npm run typecheck
+npm test
+npm run build
+
+# Postgres and the production web image
+cd ..
+docker compose up --build   # web on http://localhost:8080, Postgres on 5432
+```
+
+Until the API exists, the web app shows a "Could not reach SlotWise" message with a retry button. That error state is intended behaviour.
 
 ## Documents
 
@@ -19,9 +51,11 @@ A Full-Cycle Engineer project covering Plan → Build → Ship → Run.
 
 ## Roadmap
 
-| Phase | Output |
-|---|---|
-| Plan | Brief, stories, acceptance criteria, NFRs ✅ |
-| Build | Booking API, web UI, tests including the concurrency test (NFR-01) |
-| Ship | Docker, CI/CD pipeline, deployed environment |
-| Run | Dashboard, alerts, security scans, simulated incident write-up |
+| Phase | Output | Status |
+|---|---|---|
+| Plan | Brief, stories, acceptance criteria, NFRs | ✅ |
+| Build | API contract, web app shell | ✅ |
+| Build | Booking API, concurrency test (NFR-01), web booking flow | After decision 0003 |
+| Ship | CI (lint, test, scans) | ✅ |
+| Ship | Deployment and rollback | After decision 0003 |
+| Run | Dashboard, alerts, simulated incident write-up | Later |
