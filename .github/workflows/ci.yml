@@ -70,12 +70,33 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t slotwise-web:ci ./web
-      - uses: aquasecurity/trivy-action@v0.36.0
+      - name: Scan image
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: slotwise-web:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: "1"
+          format: json
+          output: trivy.json
+          exit-code: "0"
+      - name: Report findings (fails on any fixable HIGH/CRITICAL)
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          report = json.load(open("trivy.json"))
+          found = [
+              (r["Target"], v)
+              for r in report.get("Results", [])
+              for v in r.get("Vulnerabilities") or []
+          ]
+          for target, v in found:
+              print(
+                  f"::error title={v['VulnerabilityID']} ({v['Severity']})::"
+                  f"{v['PkgName']} {v['InstalledVersion']} -> {v.get('FixedVersion', '?')} in {target}"
+              )
+          print(f"{len(found)} fixable HIGH/CRITICAL vulnerabilities")
+          sys.exit(1 if found else 0)
+          EOF
 
   # Next jobs, once the backend stack is chosen:
   #   api:     lint, tests, concurrency test (NFR-01) against a Postgres service
