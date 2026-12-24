@@ -48,6 +48,7 @@ Until the API exists, the web app shows a "Could not reach SlotWise" message wit
 | [User stories and acceptance criteria](docs/02-user-stories-and-acceptance-criteria.md) | Business rules BR-1 to BR-7, stories US-01 to US-07 in Given/When/Then |
 | [Non-functional requirements](docs/03-non-functional-requirements.md) | NFR-01 to NFR-11, each with how it is verified |
 | [Decisions](docs/decisions/) | Why things are the way they are |
+| [Incidents](docs/incidents/) | Incident reports: what happened, the cause, the fix |
 
 ## Roadmap
 
