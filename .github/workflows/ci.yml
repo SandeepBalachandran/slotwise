@@ -4,6 +4,9 @@ on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    # Weekly re-scan so new vulnerabilities surface without a code change
+    - cron: "0 3 * * 1"
 
 permissions:
   contents: read
