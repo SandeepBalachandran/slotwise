@@ -1,5 +1,5 @@
 # Build stage: install locked dependencies into a virtual environment
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /usr/local/bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
@@ -10,7 +10,7 @@ COPY migrations ./migrations
 COPY alembic.ini ./
 
 # Runtime stage: no build tools, non-root user (NFR-05)
-FROM python:3.13-slim
+FROM python:3.15-slim
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
